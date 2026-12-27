@@ -28,3 +28,8 @@ android-tv/.idea/
 # Python
 __pycache__/
 *.pyc
+
+# fastlane
+ios/build/
+ios/fastlane/report.xml
+ios/fastlane/README.md

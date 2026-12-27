@@ -74,6 +74,8 @@
 		DC36AF6E78ED74B4787163A2 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B3B0607FF136D8E261A57C30 /* QuartzCore.framework */; };
 		E098047037B5FB11DA4E9A28 /* MirrorHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB4062C275F9036DE0137E9F /* MirrorHomeView.swift */; };
 		E3D21F5A74FF374F3C8658DE /* BroadcastPickerRepresentable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 468E02074B05FB117958D5E8 /* BroadcastPickerRepresentable.swift */; };
+		EBF23E9B09A3868D17A4F628 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 352BCF85D96245CC288C885C /* PrivacyInfo.xcprivacy */; };
+		EEFFC6086EF79B47EB2C24CA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E6F7959D6307E2F2C5710652 /* PrivacyInfo.xcprivacy */; };
 		EF85FBA9EEB5D1F9A96B5EFA /* ReplayKitAudioRingBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DF156F4B3E31C7D7F6964E6 /* ReplayKitAudioRingBuffer.swift */; };
 		F12796B13C32BF6420E416CF /* GoogleCastDynamic in Frameworks */ = {isa = PBXBuildFile; productRef = E3EAAC239D648B7D624440F6 /* GoogleCastDynamic */; };
 		F78E1FF127C41803FCDAE4ED /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B86C1FABE4FFA54C6B357C1 /* MainTabView.swift */; };
@@ -117,6 +119,7 @@
 		1DE4D382DFAD213FD812F229 /* TestReceiverConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestReceiverConfig.swift; sourceTree = "<group>"; };
 		22DA1DB74F130931D3BA6707 /* AndroidRemote.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AndroidRemote.entitlements; sourceTree = "<group>"; };
 		28969E96697A4DB62F830DC7 /* ScreenCastSessionRepositoryImpl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenCastSessionRepositoryImpl.swift; sourceTree = "<group>"; };
+		352BCF85D96245CC288C885C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		3574F913253A7A0463C42965 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
 		37EDD7E48BE9A9F98075DC7F /* CFNetwork.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CFNetwork.framework; path = System/Library/Frameworks/CFNetwork.framework; sourceTree = SDKROOT; };
 		3B86C1FABE4FFA54C6B357C1 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
@@ -161,6 +164,7 @@
 		E2E0761C250CAC4DD469396F /* DomainTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DomainTypes.swift; sourceTree = "<group>"; };
 		E48C504D287FA5AED0C54875 /* CastSessionManaging.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CastSessionManaging.swift; sourceTree = "<group>"; };
 		E60AAF35EC11A9ED21A0DD40 /* ConnectingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectingView.swift; sourceTree = "<group>"; };
+		E6F7959D6307E2F2C5710652 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		E6FD109BF18CC8DC09C9A821 /* CastSessionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CastSessionManager.swift; sourceTree = "<group>"; };
 		EBCAEA74B70ED1B59497FCB2 /* DirectTestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectTestView.swift; sourceTree = "<group>"; };
 		EF2BA9B5B4A0A73D4052BBED /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
@@ -370,6 +374,7 @@
 				22DA1DB74F130931D3BA6707 /* AndroidRemote.entitlements */,
 				75C840E953000C77C9E4C991 /* AndroidRemoteApp.swift */,
 				85984F55FA69BB1DAFF3211E /* Info.plist */,
+				352BCF85D96245CC288C885C /* PrivacyInfo.xcprivacy */,
 			);
 			path = AndroidRemote;
 			sourceTree = "<group>";
@@ -416,6 +421,7 @@
 				E2B1445BD276099E3A053195 /* Assets.xcassets */,
 				8FAAC6523620A19CCBA04D56 /* BroadcastExtension.entitlements */,
 				49831B8FECFDFDFF81F5E516 /* Info.plist */,
+				E6F7959D6307E2F2C5710652 /* PrivacyInfo.xcprivacy */,
 				FC17461FF763E88778BE31A4 /* SampleHandler.swift */,
 			);
 			path = BroadcastExtension;
@@ -516,6 +522,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3EB7EDD6CC98688F1FC7FC48 /* Assets.xcassets in Resources */,
+				EBF23E9B09A3868D17A4F628 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -524,6 +531,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				0404DB96B2310D9D403AB6C6 /* Assets.xcassets in Resources */,
+				EEFFC6086EF79B47EB2C24CA /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

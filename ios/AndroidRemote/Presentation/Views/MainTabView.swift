@@ -7,8 +7,10 @@ struct MainTabView: View {
             MirrorCastView()
                 .tabItem { Label("Cast", systemImage: "tv") }
 
+            #if DEBUG
             DirectTestView()
                 .tabItem { Label("LAN Test", systemImage: "wifi") }
+            #endif
         }
         .tint(AppTheme.primary)
     }

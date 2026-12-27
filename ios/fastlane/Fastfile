@@ -1,0 +1,47 @@
+# Run from ios/:  fastlane build   (signed .ipa, no upload)
+#                 fastlane beta    (build and upload to TestFlight)
+# API key settings come from ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_PATH. They are read
+# from the app-ops .env file (override with ASC_ENV_FILE). This repo is public: no keys here.
+require "dotenv"
+Dotenv.load(File.expand_path(ENV.fetch("ASC_ENV_FILE", "~/Documents/app-ops/.env")))
+
+default_platform(:ios)
+
+platform :ios do
+  private_lane :asc_key do
+    app_store_connect_api_key(
+      key_id:       ENV.fetch("ASC_KEY_ID"),
+      issuer_id:    ENV.fetch("ASC_ISSUER_ID"),
+      key_filepath: File.expand_path(ENV.fetch("ASC_KEY_PATH"))
+    )
+  end
+
+  desc "Build a signed App Store .ipa without uploading"
+  lane :build do
+    key = asc_key
+    number = latest_testflight_build_number(api_key: key, initial_build_number: 0).to_i + 1
+    # Xcode cloud signing with the API key; no match repo or password needed.
+    auth = [
+      "-allowProvisioningUpdates",
+      "-authenticationKeyPath #{File.expand_path(ENV.fetch('ASC_KEY_PATH')).shellescape}",
+      "-authenticationKeyID #{ENV.fetch('ASC_KEY_ID')}",
+      "-authenticationKeyIssuerID #{ENV.fetch('ASC_ISSUER_ID')}"
+    ].join(" ")
+    build_app(
+      project:          "AndroidRemote.xcodeproj",
+      scheme:           "AndroidRemote",
+      configuration:    "Release",
+      output_directory: "build",
+      output_name:      "AndroidRemote.ipa",
+      xcargs:           "#{auth} CURRENT_PROJECT_VERSION=#{number}",
+      export_method:    "app-store",
+      export_options:   { signingStyle: "automatic", teamID: "PLG6B7U4QU" }
+    )
+  end
+
+  desc "Build and upload to TestFlight (needs the owner's OK)"
+  lane :beta do
+    build
+    upload_to_testflight(api_key: asc_key, skip_waiting_for_build_processing: true)
+  end
+end

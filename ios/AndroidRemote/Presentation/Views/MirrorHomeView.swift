@@ -29,7 +29,7 @@ struct MirrorHomeView: View {
                 .foregroundStyle(AppTheme.primary)
                 .symbolRenderingMode(.hierarchical)
 
-            Text("AndroidRemote")
+            Text("AndroidTV Cast")
                 .font(.title.bold())
                 .foregroundStyle(AppTheme.textPrimary)
 

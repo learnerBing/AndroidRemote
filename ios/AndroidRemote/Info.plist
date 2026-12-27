@@ -19,7 +19,7 @@
 	<key>CFBundleShortVersionString</key>
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSAppTransportSecurity</key>
@@ -34,6 +34,8 @@
 		<string>_googlecast._tcp</string>
 		<string>_02DE7020._googlecast._tcp</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>AndroidRemote does not record from your camera. A bundled video streaming library includes camera features that this app does not use.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>AndroidRemote uses your local network to find Chromecast / Google TV devices and to connect the Mac relay for screen recording.</string>
 	<key>NSMicrophoneUsageDescription</key>
