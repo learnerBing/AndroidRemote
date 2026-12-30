@@ -19,7 +19,7 @@ class SampleHandler: RPBroadcastSampleHandler {
             finishBroadcastWithError(NSError(
                 domain: "AndroidRemote",
                 code: 1,
-                userInfo: [NSLocalizedDescriptionKey: "No linked session. Open AndroidRemote → Link Receiver → then start broadcast from the in-app button."]
+                userInfo: [NSLocalizedDescriptionKey: "No TV connected. Open AndroidTV Cast, connect to your TV, then start the broadcast from the app."]
             ))
             return
         }

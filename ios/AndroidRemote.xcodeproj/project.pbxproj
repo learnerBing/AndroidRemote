@@ -636,7 +636,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.androidremote.app;
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = APP_TARGET;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -722,7 +722,7 @@
 				OTHER_LDFLAGS = "$(inherited) -ObjC -lc++";
 				PRODUCT_BUNDLE_IDENTIFIER = com.androidremote.app.BroadcastExtension;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -741,7 +741,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.androidremote.app;
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = APP_TARGET;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -820,7 +820,7 @@
 				OTHER_LDFLAGS = "$(inherited) -ObjC -lc++";
 				PRODUCT_BUNDLE_IDENTIFIER = com.androidremote.app.BroadcastExtension;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};

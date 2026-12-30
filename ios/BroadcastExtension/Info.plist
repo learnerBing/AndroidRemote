@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>AndroidRemote Broadcast</string>
+	<string>AndroidTV Cast</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIconName</key>
@@ -37,7 +37,7 @@
 		<string>RPBroadcastProcessModeSampleBuffer</string>
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Connect to the Mac relay on your Wi‑Fi network for WebRTC screen mirroring.</string>
+	<string>AndroidTV Cast uses your local network to find Chromecast and Google TV devices and to send your screen to the TV you choose.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Capture microphone audio for the screen recording stream.</string>
 </dict>
