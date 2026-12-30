@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// App entry — Cast tab (Chromecast / Google TV) alongside the LAN relay test tab.
+/// App entry — Cast tab (Chromecast / Google TV); the LAN relay test tab is opt-in for debugging.
 struct MainTabView: View {
     var body: some View {
         TabView {
@@ -8,8 +8,11 @@ struct MainTabView: View {
                 .tabItem { Label("Cast", systemImage: "tv") }
 
             #if DEBUG
-            DirectTestView()
-                .tabItem { Label("LAN Test", systemImage: "wifi") }
+            // Hidden unless the scheme passes the -showLANTest launch argument.
+            if ProcessInfo.processInfo.arguments.contains("-showLANTest") {
+                DirectTestView()
+                    .tabItem { Label("LAN Test", systemImage: "wifi") }
+            }
             #endif
         }
         .tint(AppTheme.primary)

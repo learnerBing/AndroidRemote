@@ -38,10 +38,10 @@
       object-fit: contain;
     }
     #status { margin-top: 1rem; color: #8b949e; }
-    /* On-screen log — this is a Cast receiver on a TV with no accessible devtools, so this is
-       the only practical way to see what's happening on-device. Always visible (over the
-       waiting screen and over the video) so a failure after the video starts is still legible. */
+    /* On-screen log, hidden from viewers. Lines still go to console.log; delete `display: none`
+       locally to see them on a TV. */
     #debug-log {
+      display: none;
       position: fixed;
       bottom: 0;
       left: 0;
