@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>AndroidRemote</string>
+	<string>AndroidTV Cast</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -18,6 +18,17 @@
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
 	<string>1.0</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.androidremote.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.androidremote.app</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
@@ -35,9 +46,9 @@
 		<string>_02DE7020._googlecast._tcp</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>AndroidRemote does not record from your camera. A bundled video streaming library includes camera features that this app does not use.</string>
+	<string>AndroidTV Cast does not record from your camera. A bundled video streaming library includes camera features that this app does not use.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>AndroidRemote uses your local network to find Chromecast / Google TV devices and to connect the Mac relay for screen recording.</string>
+	<string>AndroidTV Cast uses your local network to find Chromecast and Google TV devices and to send your screen to the TV you choose.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Microphone audio is mixed into the screen recording when you enable it in the broadcast picker.</string>
 	<key>UILaunchScreen</key>

@@ -62,8 +62,12 @@ targets:
     info:
       path: AndroidRemote/Info.plist
       properties:
-        CFBundleDisplayName: AndroidRemote
+        CFBundleDisplayName: AndroidTV Cast
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleURLTypes:
+          - CFBundleURLName: com.androidremote.app
+            CFBundleURLSchemes:
+              - com.androidremote.app
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
@@ -76,8 +80,8 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         ITSAppUsesNonExemptEncryption: false
-        NSLocalNetworkUsageDescription: "AndroidRemote uses your local network to find Chromecast / Google TV devices and to connect the Mac relay for screen recording."
-        NSCameraUsageDescription: "AndroidRemote does not record from your camera. A bundled video streaming library includes camera features that this app does not use."
+        NSLocalNetworkUsageDescription: "AndroidTV Cast uses your local network to find Chromecast and Google TV devices and to send your screen to the TV you choose."
+        NSCameraUsageDescription: "AndroidTV Cast does not record from your camera. A bundled video streaming library includes camera features that this app does not use."
         NSMicrophoneUsageDescription: "Microphone audio is mixed into the screen recording when you enable it in the broadcast picker."
         NSBonjourServices:
           - _androidremote._tcp
@@ -111,10 +115,10 @@ targets:
     info:
       path: BroadcastExtension/Info.plist
       properties:
-        CFBundleDisplayName: AndroidRemote Broadcast
+        CFBundleDisplayName: AndroidTV Cast
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleIconName: AppIcon
-        NSLocalNetworkUsageDescription: "Connect to the Mac relay on your Wi‑Fi network for WebRTC screen mirroring."
+        NSLocalNetworkUsageDescription: "AndroidTV Cast uses your local network to find Chromecast and Google TV devices and to send your screen to the TV you choose."
         NSMicrophoneUsageDescription: "Capture microphone audio for the screen recording stream."
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
