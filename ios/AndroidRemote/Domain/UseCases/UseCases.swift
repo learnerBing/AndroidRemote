@@ -51,6 +51,7 @@ struct PairCastDeviceUseCase {
             throw CastError.lanAddressUnavailable
         }
 
+        try Task.checkCancellation()
         let sessionId = UUID().uuidString
         try await castSession.sendSessionPrepare(
             sessionId: sessionId,

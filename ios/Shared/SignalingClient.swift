@@ -70,8 +70,13 @@ final class SignalingClient: @unchecked Sendable {
 
     func pollAnswer(sessionId: String, maxAttempts: Int = 120) async throws -> String {
         for _ in 0..<maxAttempts {
-            if let answer = try await fetchAnswer(sessionId: sessionId) {
-                return answer
+            // One failed request is "still waiting", not the end of the broadcast.
+            do {
+                if let answer = try await fetchAnswer(sessionId: sessionId) {
+                    return answer
+                }
+            } catch {
+                ARLog.warn("Signaling", "GET /sdp failed session=\(ARLog.sessionPrefix(sessionId)) error=\(error.localizedDescription)")
             }
             try await Task.sleep(nanoseconds: 250_000_000)
         }
@@ -119,7 +124,7 @@ final class SignalingClient: @unchecked Sendable {
     func sendIceCandidate(sessionId: String, candidate: IceCandidate, side: String = "sender") async throws {
         var lastCode = -1
         for attempt in 0..<4 {
-            let code = try await postIceCandidate(sessionId: sessionId, candidate: candidate, side: side)
+            let code = (try? await postIceCandidate(sessionId: sessionId, candidate: candidate, side: side)) ?? -1
             if (200...299).contains(code) { return }
             lastCode = code
             if attempt < 3 {

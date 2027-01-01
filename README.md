@@ -1,4 +1,6 @@
-# AndroidRemote
+# AndroidTV Cast
+
+`AndroidRemote` is the repo and Xcode project name; the app is called **AndroidTV Cast**.
 
 Cast from **iPhone** to **Google TV / Chromecast** over local Wi‑Fi — no cloud, no TV app install.
 
@@ -67,16 +69,16 @@ cd android-tv
 
 ## Pairing Flow (Cast)
 
-1. Open **AndroidRemote** on iPhone → select Chromecast / Google TV
-2. Tap **Connect to TV** → receiver shows 6-digit code on TV
-3. Tap **broadcast picker** → start screen share
+1. Open **AndroidTV Cast** on iPhone → select Chromecast / Google TV
+2. Tap **Connect to TV** → receiver shows a 6-digit code on the TV, which the app reads by itself
+3. At "Ready to cast", tap the round button → **Start Broadcast**
 4. TV displays mirrored iPhone screen
 
 ## Status
 
 ### V1 (in progress)
 - **Phase 1:** Architecture, scaffolds, UI ✅
-- **Phase 2:** Cast-first WebRTC pipeline wired (needs Cast App ID + device test)
+- **Phase 2:** Cast-first WebRTC pipeline wired (Cast receiver `02DE7020` published 2026-12-31; on-device checklist: [docs/TV_TEST.md](docs/TV_TEST.md))
 - **Phase 3:** Audio, reconnect, quality profiles
 
 ### V2 (planned)

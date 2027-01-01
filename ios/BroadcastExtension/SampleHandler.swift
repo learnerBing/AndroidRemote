@@ -6,6 +6,8 @@ class SampleHandler: RPBroadcastSampleHandler {
     private var signaling = SignalingClient()
     private var webRtcEngine: WebRtcBroadcastEngine?
     private var isStreaming = false
+    private var startTask: Task<Void, Never>?
+    private var stopObserver: DarwinObserver?
 
     override func broadcastStarted(withSetupInfo setupInfo: [String: NSObject]?) {
         ARLog.info("Broadcast", "broadcastStarted")
@@ -43,8 +45,11 @@ class SampleHandler: RPBroadcastSampleHandler {
         signaling.bind(snapshot: snapshot)
         let engine = WebRtcBroadcastEngine(signaling: signaling, streamConfig: streamConfig)
         webRtcEngine = engine
+        stopObserver = BroadcastNotification.observeStopRequested { [weak self] in
+            DispatchQueue.main.async { self?.stopRequestedByApp() }
+        }
 
-        Task {
+        startTask = Task {
             do {
                 try await withThrowingTaskGroup(of: Void.self) { group in
                     group.addTask { [weak self] in
@@ -55,7 +60,11 @@ class SampleHandler: RPBroadcastSampleHandler {
                             BroadcastNotification.postStarted()
                         }
                         try await engine.start(session: snapshot)
-                        try? await signaling.updateSessionStatus(sessionId: snapshot.sessionId, state: "broadcasting")
+                        // Cast mode: the engine has already reported "connected", which is what the
+                        // app polls for. Posting "broadcasting" over it can hide it between two polls.
+                        if snapshot.transport != .castReceiver {
+                            try? await signaling.updateSessionStatus(sessionId: snapshot.sessionId, state: "broadcasting")
+                        }
                         ARLog.info("Broadcast", "WebRTC start completed session=\(ARLog.sessionPrefix(snapshot.sessionId))")
                     }
                     group.addTask {
@@ -66,6 +75,7 @@ class SampleHandler: RPBroadcastSampleHandler {
                     group.cancelAll()
                 }
             } catch let error as CastError {
+                guard !Task.isCancelled else { return }
                 ARLog.error("Broadcast", "failed CastError=\(error.localizedDescription) relay=\(snapshot.signalingHost):\(snapshot.signalingPort)")
                 BroadcastNotification.postFailed()
                 finishBroadcastWithError(NSError(
@@ -74,6 +84,7 @@ class SampleHandler: RPBroadcastSampleHandler {
                     userInfo: [NSLocalizedDescriptionKey: "\(error.localizedDescription) (relay \(snapshot.signalingHost):\(snapshot.signalingPort))"]
                 ))
             } catch {
+                guard !Task.isCancelled else { return }
                 ARLog.error("Broadcast", "failed error=\(error.localizedDescription)")
                 BroadcastNotification.postFailed()
                 finishBroadcastWithError(NSError(
@@ -91,6 +102,27 @@ class SampleHandler: RPBroadcastSampleHandler {
 
     override func broadcastFinished() {
         ARLog.info("Broadcast", "broadcastFinished")
+        tearDown()
+        BroadcastNotification.postFinished()
+    }
+
+    /// "Stop Casting" in the app. Only the extension can end a system broadcast, and the only API
+    /// for it takes an error, so iOS shows this message to the user.
+    private func stopRequestedByApp() {
+        guard stopObserver != nil else { return }
+        ARLog.info("Broadcast", "stop requested by app")
+        tearDown()
+        finishBroadcastWithError(NSError(
+            domain: "AndroidRemote",
+            code: 4,
+            userInfo: [NSLocalizedDescriptionKey: "You stopped casting."]
+        ))
+    }
+
+    private func tearDown() {
+        stopObserver = nil
+        startTask?.cancel()
+        startTask = nil
         isStreaming = false
         webRtcEngine?.stop()
         webRtcEngine = nil
@@ -98,7 +130,6 @@ class SampleHandler: RPBroadcastSampleHandler {
         ReplayKitAudioDevice.shared.terminateDevice()
 #endif
         ARLog.clearRelay()
-        BroadcastNotification.postFinished()
     }
 
     override func processSampleBuffer(_ sampleBuffer: CMSampleBuffer, with sampleBufferType: RPSampleBufferType) {

@@ -1,4 +1,4 @@
-# AndroidRemote — iPhone → Google TV / Chromecast
+# AndroidTV Cast — iPhone → Google TV / Chromecast
 
 Local-network screen mirroring: iOS sender + **Cast custom web receiver** (no TV app install).
 

@@ -4,14 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-AndroidRemote casts an iPhone's screen to a Google TV / Chromecast over LAN via WebRTC, with no cloud relay and no TV app install required. It's a monorepo with three independently-buildable pieces plus a Mac-only dev/test tool:
+AndroidRemote (App Store name: **AndroidTV Cast**) casts an iPhone's screen to a Google TV / Chromecast over LAN via WebRTC, with no cloud relay and no TV app install required. It's a monorepo with three independently-buildable pieces plus a Mac-only dev/test tool:
 
 - `ios/` — SwiftUI sender app + ReplayKit Broadcast Upload Extension (the primary client)
 - `cast-receiver/` — Google Cast custom web receiver (primary TV target, hosted as static HTML/JS)
 - `android-tv/` — optional native Kotlin/Compose TV receiver (secondary path, higher performance)
 - `tools/` — Mac LAN test relay used to develop/test before a Cast App ID is registered
 
-There are no automated test suites in this repo yet (no XCTest target, no Android instrumentation/unit tests beyond JUnit stubs, no JS tests). Verification is manual/on-device — see "Testing on LAN" below.
+There are no automated test suites in this repo yet (no XCTest target, no Android instrumentation/unit tests beyond JUnit stubs). The one automated check is `node tools/test-cast-receiver.mjs`, which runs `cast-receiver/index.html` against fake Cast/WebRTC; run it after any change there. Everything else is manual/on-device — see `docs/TV_TEST.md`.
 
 ## Commands
 
@@ -86,7 +86,7 @@ V1 is screen-mirroring only. V2 (photos/video/IPTV/YouTube/remote) reuses the sa
 
 ### Debugging on-device — there is no reliable remote debugger for the TV
 
-Chrome remote debugging (`chrome://inspect`, `<tv-ip>:9222`) requires Cast Developer Mode, which is a *separate* thing from registering the device's serial number in the Cast SDK Developer Console (the latter only authorizes loading the unpublished receiver app, and is likely already done — check `cast.google.com/publish` → Devices before assuming debug access needs setting up from scratch). Getting Developer Mode's debug port actually open (Google Home app → device → tap Serial Number 7× → toggle → power-cycle the TV) has not been reliably achieved in this project's history. **Default to the on-screen debug log in `cast-receiver/index.html`/`test-receiver.html`** (`#debug-log`, written via a `logLine()` helper) as the primary way to see what the receiver is doing — it's what actually diagnosed the real bugs below. When adding receiver-side logic, log through `logLine()`, not just `console.log`, or a TV-side failure is invisible again.
+Chrome remote debugging (`chrome://inspect`, `<tv-ip>:9222`) requires Cast Developer Mode, which is a *separate* thing from registering the device's serial number in the Cast SDK Developer Console (the latter was only needed while receiver `02DE7020` was unpublished; it was published 2026-12-31). Getting Developer Mode's debug port actually open (Google Home app → device → tap Serial Number 7× → toggle → power-cycle the TV) has not been reliably achieved in this project's history. **Default to the on-screen debug log in `cast-receiver/index.html`/`test-receiver.html`** (`#debug-log`, written via a `logLine()` helper) as the primary way to see what the receiver is doing — it's what actually diagnosed the real bugs below. When adding receiver-side logic, log through `logLine()`, not just `console.log`, or a TV-side failure is invisible again.
 
 The iOS side has an equivalent split: the **Broadcast Extension is a separate OS process** from the main app. `xcrun devicectl device process launch --console com.androidremote.app` only bridges the *main app's* stdout — extension logs (everything in `WebRtcBroadcastEngine`/`ExtensionSignalingServer`) need Xcode's own console or Console.app while the extension is running. A given bug may live in either process — check both `ARLog` streams, don't assume the extension's log alone tells the whole story (e.g. `sendSessionPrepare` runs in the main app; the SDP/ICE HTTP traffic it's negotiating runs in the extension).
 

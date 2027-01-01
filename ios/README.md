@@ -1,4 +1,4 @@
-# AndroidRemote iOS Sender
+# AndroidTV Cast: iOS Sender
 
 SwiftUI app for casting iPhone screen to **Chromecast / Google TV** via WebRTC (Cast-first). Optional native Android TV path via mDNS.
 
@@ -13,7 +13,7 @@ SwiftUI app for casting iPhone screen to **Chromecast / Google TV** via WebRTC (
    static let receiverAppId = "YOUR_CAST_APP_ID"
    ```
 
-Registered app for this project: `AndroidReceiver` (App ID `02DE7020`, Custom Receiver, unpublished — receiver URL `https://learnerbing.github.io/AndroidRemote/`). Unpublished apps only launch on devices authorized in the Cast console.
+Registered app for this project: `AndroidReceiver` (App ID `02DE7020`, Custom Receiver, **published 2026-12-31**, not listed in Google's directory — receiver URL `https://learnerbing.github.io/AndroidRemote/`). It launches on any Cast device; no test-device registration is needed.
 
 ### 2. Open in Xcode
 
@@ -26,7 +26,7 @@ Dependencies resolve via **Swift Package Manager** (no CocoaPods):
 | Package | Source | Product |
 |---------|--------|---------|
 | WebRTC | `stasel/WebRTC` | WebRTC |
-| Google Cast | `castlabs/google-cast-spm` | GoogleCastStatic |
+| Google Cast | `castlabs/google-cast-spm` | GoogleCastDynamic |
 
 First open: **File → Packages → Resolve Package Versions** if Xcode does not fetch automatically.
 
@@ -51,7 +51,7 @@ cd ios
 2. Cast session launches web receiver; pairing code appears on TV
 3. Main app sends `session_prepare` with iPhone LAN IP + port `8766`
 4. Session saved to App Group (`SessionStore`)
-5. **Broadcast picker** → AndroidRemote extension starts
+5. **Broadcast picker** → AndroidTV Cast extension starts
 6. Extension runs `ExtensionSignalingServer` + WebRTC offer
 7. Cast receiver polls offer, posts answer, video plays on TV
 

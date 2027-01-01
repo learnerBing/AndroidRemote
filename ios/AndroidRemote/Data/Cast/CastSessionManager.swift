@@ -146,8 +146,7 @@ final class CastSessionManager: NSObject, CastSessionManaging, @unchecked Sendab
 
     /// No devices found shortly after starting discovery almost always means: iOS denied the
     /// "Local Network" permission prompt, the phone/TV are on different Wi‑Fi networks or subnets
-    /// (guest network / band-steering / client isolation), or the receiver app is unpublished and
-    /// this Cast device hasn't been added as an authorized test device in the Cast console.
+    /// (guest network / band-steering / client isolation).
     private func scheduleNoDeviceDiagnostic() {
         let generation = diagnosticGeneration
         DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
@@ -156,9 +155,8 @@ final class CastSessionManager: NSObject, CastSessionManaging, @unchecked Sendab
             if count == 0 {
                 ARLog.warn(
                     "Cast",
-                    "no Cast devices found after 8s — check: (1) iOS Settings > AndroidRemote > Local Network is ON, "
-                    + "(2) iPhone and TV are on the SAME Wi‑Fi network/band, "
-                    + "(3) this Chromecast/Google TV is added as an authorized test device for the unpublished receiver app 02DE7020 in the Cast console."
+                    "no Cast devices found after 8s — check: (1) iOS Settings > AndroidTV Cast > Local Network is ON, "
+                    + "(2) iPhone and TV are on the SAME Wi‑Fi network/band."
                 )
             }
         }
@@ -187,8 +185,8 @@ final class CastSessionManager: NSObject, CastSessionManaging, @unchecked Sendab
         ARLog.info("Cast", "connect: starting session with \(device.name)")
 
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-            sessionStartContinuation = continuation
             DispatchQueue.main.async {
+                self.sessionStartContinuation = continuation
                 let sessionManager = GCKCastContext.sharedInstance().sessionManager
                 sessionManager.add(self)
 
@@ -253,9 +251,15 @@ final class CastSessionManager: NSObject, CastSessionManaging, @unchecked Sendab
         }
     }
 
+    /// Closes the receiver on the TV too, and releases a `connect(to:)` that is still waiting.
     func endSession() {
         DispatchQueue.main.async {
-            GCKCastContext.sharedInstance().sessionManager.endSession()
+            self.pendingStartDevice = nil
+            if let continuation = self.sessionStartContinuation {
+                self.sessionStartContinuation = nil
+                continuation.resume(throwing: CancellationError())
+            }
+            GCKCastContext.sharedInstance().sessionManager.endSessionAndStopCasting(true)
         }
     }
 

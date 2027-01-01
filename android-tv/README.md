@@ -1,4 +1,4 @@
-# AndroidRemote TV Receiver
+# AndroidTV Cast: native TV receiver (optional, not released)
 
 Kotlin Android TV app — WebRTC receiver with mDNS discovery and local HTTP signaling.
 
