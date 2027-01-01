@@ -39,6 +39,6 @@
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>AndroidTV Cast uses your local network to find Chromecast and Google TV devices and to send your screen to the TV you choose.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Capture microphone audio for the screen recording stream.</string>
+	<string>AndroidTV Cast does not record from your microphone. A bundled video streaming library includes microphone features that this app does not use.</string>
 </dict>
 </plist>

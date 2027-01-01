@@ -32,7 +32,7 @@ fun PairingScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "AndroidRemote",
+            text = "AndroidTV Cast",
             style = MaterialTheme.typography.displayMedium,
             color = TvColors.TextPrimary
         )

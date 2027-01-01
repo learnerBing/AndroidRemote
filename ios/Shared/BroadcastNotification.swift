@@ -5,6 +5,7 @@ enum BroadcastNotification {
     private static let started = "com.androidremote.broadcast.started" as CFString
     private static let finished = "com.androidremote.broadcast.finished" as CFString
     private static let failed = "com.androidremote.broadcast.failed" as CFString
+    private static let stopRequested = "com.androidremote.broadcast.stop-requested" as CFString
 
     static func postStarted() {
         post(started)
@@ -18,6 +19,11 @@ enum BroadcastNotification {
         post(failed)
     }
 
+    /// App → extension: end the running broadcast. Does nothing when none is running.
+    static func postStopRequested() {
+        post(stopRequested)
+    }
+
     static func observeStarted(_ handler: @escaping () -> Void) -> DarwinObserver {
         observe(started, handler: handler)
     }
@@ -28,6 +34,10 @@ enum BroadcastNotification {
 
     static func observeFailed(_ handler: @escaping () -> Void) -> DarwinObserver {
         observe(failed, handler: handler)
+    }
+
+    static func observeStopRequested(_ handler: @escaping () -> Void) -> DarwinObserver {
+        observe(stopRequested, handler: handler)
     }
 
     private static func post(_ name: CFString) {

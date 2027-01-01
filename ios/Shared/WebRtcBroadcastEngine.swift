@@ -428,7 +428,7 @@ final class WebRtcBroadcastEngine: NSObject, @unchecked Sendable {
     }
 
     private func exchangeIce(sessionId: String) async throws {
-        let answerSdp = try await signaling.pollAnswer(sessionId: sessionId)
+        let answerSdp = try await signaling.pollAnswer(sessionId: sessionId, maxAttempts: 240)
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             factoryQueue.async { [weak self] in
                 guard let self, let pc = self.peerConnection else {
@@ -447,10 +447,15 @@ final class WebRtcBroadcastEngine: NSObject, @unchecked Sendable {
         }
 
         // Poll receiver ICE until media path is up (signaling "connected" != ICE connected).
+        // A failed request or a rejected candidate must not end the broadcast; others may still work.
         for _ in 0..<120 {
-            let remote = try await signaling.pollRemoteIceCandidates(sessionId: sessionId, side: "receiver")
+            let remote = (try? await signaling.pollRemoteIceCandidates(sessionId: sessionId, side: "receiver")) ?? []
             for c in remote {
-                try await addRemoteCandidate(c)
+                do {
+                    try await addRemoteCandidate(c)
+                } catch {
+                    ARLog.warn("WebRTC", "addRemoteCandidate failed: \(error.localizedDescription)")
+                }
             }
             let iceState = currentIceConnectionState()
             if iceState == .connected || iceState == .completed { break }

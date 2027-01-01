@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AndroidRemote Cast Receiver</title>
+  <title>AndroidTV Cast</title>
   <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -60,8 +60,8 @@
 </head>
 <body>
   <div id="waiting">
-    <h1>AndroidRemote</h1>
-    <p>Enter this code on your iPhone</p>
+    <h1>AndroidTV Cast</h1>
+    <p>Pairing code. Your iPhone reads it automatically.</p>
     <div id="code">------</div>
     <p id="status">Waiting for iPhone…</p>
   </div>
@@ -83,6 +83,8 @@
     let signalingPort = null;
     let peerConnection = null;
     let icePollTimer = null;
+    let negotiating = false;
+    let answeredOfferId = null;
 
     const debugLines = [];
     function logLine(msg) {
@@ -136,7 +138,7 @@
           signalingHost = msg.signalingHost;
           signalingPort = msg.signalingPort;
           logLine(`session_prepare session=${String(sessionId).slice(0, 8)} relay=${signalingHost}:${signalingPort}`);
-          setStatus('iPhone ready — start screen broadcast on iPhone');
+          setStatus('iPhone connected — start the broadcast on your iPhone');
           break;
         }
       }
@@ -225,11 +227,20 @@
       document.getElementById('video-container').style.display = 'block';
     }
 
+    // The session id in the SDP "o=" line: same for every refresh of one broadcast's offer,
+    // different for each new broadcast.
+    function offerId(sdp) {
+      const match = /^o=\S+ (\S+)/m.exec(sdp);
+      return match ? match[1] : sdp;
+    }
+
     async function waitForOffer() {
       logLine(`polling for offer session=${String(sessionId).slice(0, 8)}`);
       for (let i = 0; i < 120; i++) {
         const msg = await getJson(`/sdp/offer?sessionId=${encodeURIComponent(sessionId)}`);
-        if (msg && msg.type === 'offer' && msg.sdp) {
+        // After media fails, the same broadcast still serves the offer we already answered. It only
+        // reads one answer, so wait for a new broadcast's offer instead.
+        if (msg && msg.type === 'offer' && msg.sdp && offerId(msg.sdp) !== answeredOfferId) {
           logLine(`offer received bytes=${msg.sdp.length}`);
           return msg.sdp;
         }
@@ -265,10 +276,11 @@
       if (!sessionId || !signalingHost || !signalingPort) return;
       logLine(`startWebRtc session=${String(sessionId).slice(0, 8)}`);
 
-      setStatus('Waiting for iPhone screen broadcast…');
+      setStatus('Waiting for the broadcast to start on your iPhone…');
       const offerSdp = await waitForOffer();
 
-      peerConnection = new RTCPeerConnection(STUN);
+      const pc = new RTCPeerConnection(STUN);
+      peerConnection = pc;
       peerConnection.ontrack = (event) => {
         logLine(`ontrack kind=${event.track && event.track.kind}`);
         const video = document.getElementById('remote-video');
@@ -299,10 +311,16 @@
       };
 
       peerConnection.onconnectionstatechange = () => {
-        logLine(`connectionState=${peerConnection.connectionState}`);
+        logLine(`connectionState=${pc.connectionState}`);
+        // 'disconnected' can recover by itself; 'failed' cannot. Without this the last frame stays
+        // on the TV and a restarted broadcast in the same session is never picked up.
+        if (pc.connectionState === 'failed' && pc === peerConnection) {
+          teardownWebRtc('media connection failed');
+          setStatus('Mirroring stopped — start the broadcast on your iPhone again');
+        }
       };
       peerConnection.oniceconnectionstatechange = () => {
-        logLine(`iceConnectionState=${peerConnection.iceConnectionState}`);
+        logLine(`iceConnectionState=${pc.iceConnectionState}`);
       };
 
       await peerConnection.setRemoteDescription({ type: 'offer', sdp: offerSdp });
@@ -311,11 +329,13 @@
       await peerConnection.setLocalDescription(answer);
       logLine('setLocalDescription OK, posting answer');
 
-      await postJson('/sdp', {
+      const posted = await postJson('/sdp', {
         sessionId,
         type: 'answer',
         sdp: answer.sdp,
       });
+      if (!posted.ok) throw new Error(`answer rejected: HTTP ${posted.status}`);
+      answeredOfferId = offerId(offerSdp);
       logLine('answer posted OK');
 
       startIcePolling();
@@ -328,7 +348,7 @@
     context.addEventListener(cast.framework.system.EventType.SENDER_CONNECTED, () => {
       logLine('sender connected — sending pairing_code');
       sendCastMessage({ type: 'pairing_code', code: pairingCode });
-      setStatus('Code sent to iPhone — tap Connect to TV');
+      setStatus('Connecting to your iPhone…');
     });
 
     // Sender may already be connected when listener attaches.
@@ -354,11 +374,18 @@
 
     // Poll for session_prepare then WebRTC (session_prepare arrives via custom message).
     setInterval(() => {
-      if (sessionId && signalingHost && !peerConnection) {
-        startWebRtc().catch((e) => {
-          logLine(`startWebRtc FAILED ${e.name}: ${e.message}`);
-          setStatus('Connection error — waiting for broadcast…');
-        });
+      // `negotiating` covers the wait for the offer, when peerConnection is still null. Without it
+      // every tick starts another attempt; they all answer the same offer and overwrite each
+      // other's peerConnection, so the phone can end up paired with one that was dropped.
+      if (sessionId && signalingHost && !peerConnection && !negotiating) {
+        negotiating = true;
+        startWebRtc()
+          .catch((e) => {
+            // Normal until the broadcast starts: the phone's signaling server is not up yet.
+            logLine(`startWebRtc FAILED ${e.name}: ${e.message}`);
+            if (peerConnection) teardownWebRtc('negotiation failed');
+          })
+          .finally(() => { negotiating = false; });
       }
     }, 1000);
 

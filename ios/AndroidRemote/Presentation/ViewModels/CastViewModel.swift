@@ -52,6 +52,9 @@ final class CastViewModel: ObservableObject {
     private var discoveryTask: Task<Void, Never>?
     private var statusTask: Task<Void, Never>?
     private var pairingPollTask: Task<Void, Never>?
+    private var connectTask: Task<Void, Never>?
+    private var broadcastStartedObserver: DarwinObserver?
+    private var broadcastFinishedObserver: DarwinObserver?
 
     func onAppear() {
         castSdkReady = castSession.isCastSdkAvailable()
@@ -67,6 +70,7 @@ final class CastViewModel: ObservableObject {
             }
         }
         listenForCastPairingCodes()
+        observeBroadcast()
     }
 
     func onDisappear() {
@@ -74,6 +78,8 @@ final class CastViewModel: ObservableObject {
         discoveryTask?.cancel()
         statusTask?.cancel()
         pairingPollTask?.cancel()
+        broadcastStartedObserver = nil
+        broadcastFinishedObserver = nil
         discoverDevices.stop()
     }
 
@@ -93,9 +99,12 @@ final class CastViewModel: ObservableObject {
 
         connectionState = .connecting
         errorMessage = nil
+        // Until this attempt is paired, don't offer the broadcast button or leave an old session
+        // behind for the extension to load.
+        stopBroadcastAndForgetSession()
         ARLog.info("Cast", "startCast device=\(device.name) isChromecast=\(device.isChromecast)")
 
-        Task {
+        connectTask = Task {
             do {
                 if device.isChromecast {
                     // A retry may cause connect(to:) to relaunch the receiver with a brand-new
@@ -104,6 +113,7 @@ final class CastViewModel: ObservableObject {
                     pairingCode = ""
                     receivedTvCode = nil
                     let session = try await wiredPairCastDevice.execute(device: device)
+                    try Task.checkCancellation()
                     ARLog.info("Cast", "startCast succeeded, session=\(ARLog.sessionPrefix(session.sessionId))")
                     pairedTVName = device.name
                     pairingCode = session.pairingCode
@@ -115,6 +125,7 @@ final class CastViewModel: ObservableObject {
                     _ = session
                 }
             } catch {
+                guard !Task.isCancelled else { return }
                 let message = error.localizedDescription
                 ARLog.error("Cast", "startCast failed device=\(device.name): \(message)")
                 connectionState = selectedDevice != nil ? .pairing : .idle
@@ -125,7 +136,7 @@ final class CastViewModel: ObservableObject {
     }
 
     func cancelConnecting() {
-        statusTask?.cancel()
+        stopBroadcastAndForgetSession()
         castSession.endSession()
         connectionState = selectedDevice != nil ? .pairing : .idle
     }
@@ -165,13 +176,38 @@ final class CastViewModel: ObservableObject {
         }
     }
 
-    func resetSession() {
+    /// Ending the Cast session alone leaves the Broadcast Extension recording the screen.
+    private func stopBroadcastAndForgetSession() {
+        connectTask?.cancel()
         statusTask?.cancel()
-        castSession.endSession()
+        BroadcastNotification.postStopRequested()
         SessionStore.clear()
+        pairedTVName = nil
+    }
+
+    private func observeBroadcast() {
+        broadcastStartedObserver = BroadcastNotification.observeStarted { [weak self] in
+            Task { @MainActor in
+                // The first polling run may have timed out before the user started the broadcast.
+                guard let self, self.connectionState == .connecting, self.pairedTVName != nil else { return }
+                self.startStatusPolling()
+            }
+        }
+        broadcastFinishedObserver = BroadcastNotification.observeFinished { [weak self] in
+            Task { @MainActor in
+                // Stopped from iOS, not from the app: offer the broadcast button again.
+                guard let self, self.connectionState == .streaming else { return }
+                self.connectionState = .connecting
+                self.startStatusPolling()
+            }
+        }
+    }
+
+    func resetSession() {
+        stopBroadcastAndForgetSession()
+        castSession.endSession()
         connectionState = .idle
         pairingCode = ""
-        pairedTVName = nil
         receivedTvCode = nil
     }
 }

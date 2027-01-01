@@ -1,4 +1,4 @@
-# AndroidRemote Cast Web Receiver
+# AndroidTV Cast: Web Receiver
 
 Primary TV receiver for V1 screen mirroring — **no Android TV app or Play Developer account required**.
 
@@ -26,7 +26,7 @@ http://192.168.18.5:8080/test-receiver.html
 
 ### 3. Link from iPhone
 
-1. iPhone app → **Test** tab
+1. iPhone app (Debug build with the `-showLANTest` launch argument) → **LAN Test** tab
 2. **Relay host** = Mac IP, **Port** = `8080`
 3. Enter the 6-digit code shown in the browser → **Link Receiver**
 4. **Then** start screen broadcast (Link must succeed first)
@@ -106,12 +106,12 @@ Re-deploys automatically when you push changes under `cast-receiver/`.
 
 1. [Cast SDK Developer Console](https://cast.google.com/publish) → **Applications** → **Add new application** → **Custom Receiver**
 2. **Receiver URL**: `https://YOUR_USERNAME.github.io/YOUR_REPO/index.html`
-3. **Register** your Chromecast / Google TV (serial number) for development testing
+3. **Register** your Chromecast / Google TV (serial number) for development testing (not needed once the app is published)
 4. Copy the **App ID**
 
 Allow 5–15 minutes after saving, then reboot the Cast device once.
 
-Registered app for this project: `AndroidReceiver` (App ID `02DE7020`, Custom Receiver, unpublished, receiver URL `https://learnerbing.github.io/AndroidRemote/`). Unpublished apps only launch on devices authorized in the Cast console.
+Registered app for this project: `AndroidReceiver` (App ID `02DE7020`, Custom Receiver, **published 2026-12-31**, not listed in Google's directory, receiver URL `https://learnerbing.github.io/AndroidRemote/`). It launches on any Cast device, so a push to `main` that changes this folder reaches every user of the app, including already released builds.
 
 ### 4. Configure iOS app
 

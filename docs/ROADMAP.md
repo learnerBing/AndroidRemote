@@ -1,4 +1,4 @@
-# AndroidRemote — Product Roadmap
+# AndroidTV Cast — Product Roadmap
 
 ## Version Scope
 
@@ -171,7 +171,7 @@ User must have YouTube installed on TV for best experience.
 Two tiers:
 
 #### V2a — In-app remote (ship first)
-Works while AndroidRemote TV app is in foreground:
+Works while the native TV app is in foreground:
 - D-pad: up, down, left, right, select (center)
 - Media: play, pause, stop, seek ±10s
 - App: back (within app)
